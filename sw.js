@@ -1,5 +1,5 @@
 // 天気・雨雲アプリ service worker: アプリ本体だけキャッシュ優先、天気・雨雲データは常にネットから
-var CACHE = "weather-v1-1a";
+var CACHE = "weather-v1-1b";
 var ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); })
