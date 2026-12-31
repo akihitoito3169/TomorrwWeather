@@ -64,7 +64,7 @@
   .status{color:var(--sub);font-size:13px;font-weight:600}
   section{margin-top:12px}
   h2{font-size:18px;margin:0 0 6px;line-height:1.35}
-  .days{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .days{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
   .day{
     background:var(--card);border:1px solid var(--line);border-radius:16px;
     box-shadow:var(--shadow);padding:10px 8px 12px;text-align:center;
@@ -80,10 +80,33 @@
   .day .pop{margin-top:4px;font-size:16px;font-weight:700;color:var(--rain);white-space:nowrap;line-height:1.35}
   .day .now{margin-top:8px;font-size:16px;color:var(--sub);font-weight:700}
   .hourly-wrap{
+    position:relative;
     background:var(--card);border:1px solid var(--line);border-radius:16px;
-    box-shadow:var(--shadow);padding:8px 4px 6px;
+    box-shadow:var(--shadow);padding:8px 42px 6px 4px;
   }
-  .hourly{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:thin}
+  /* 横スクロールバー自体は出さない（Android Chromeの灰色の帯がチップに被るため）。
+     代わりに右端に指で左右にスワイプするアイコンの半透明ピルを置く。
+     ピルがチップの文字・数字に被らないよう、右側42pxはピル専用の余白として
+     確保し、チップはその左側だけを横スクロールする。末尾まで来たら消える。 */
+  .hourly{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}
+  .hourly::-webkit-scrollbar{display:none}
+  .swipe-hint{
+    position:absolute;top:1px;right:1px;bottom:1px;width:42px;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;transition:opacity .25s ease;
+  }
+  .swipe-hint.show{opacity:1}
+  .swipe-hint span{
+    display:flex;align-items:center;
+    background:rgba(15,74,125,.82);color:#fff;line-height:1;
+    padding:4px 5px;border-radius:999px;
+    animation:swipe-nudge 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes swipe-nudge{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+  @media (prefers-reduced-motion:reduce){
+    .swipe-hint{transition:none}
+    .swipe-hint span{animation:none}
+  }
   .hour{flex:0 0 64px;text-align:center;padding:2px;border-right:1px solid var(--line)}
   .hour:last-child{border-right:none}
   .hour .ht{font-weight:800;font-size:15px;line-height:1.3}
@@ -216,20 +239,24 @@
     .status .err{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     section{margin-top:6px}
     section>h2{display:none}
-    .days{gap:8px}
-    .day{display:grid;grid-template-columns:38px 1fr;column-gap:5px;align-items:center;
-      padding:5px 8px;border-radius:14px;text-align:center}
-    .day .dhead{grid-column:2;grid-row:1;white-space:nowrap;line-height:1.2}
-    .day .dlabel{font-size:16px}
-    .day .ddate{font-size:12px;margin-left:4px}
-    .day .icon{grid-column:1;grid-row:1/5;width:38px;height:38px;margin:0}
-    .day .wlabel{grid-column:2;font-size:14px;line-height:1.2}
-    .day .temps{grid-column:2;font-size:19px;line-height:1.2;margin-top:0}
-    .day .pop{grid-column:2;font-size:13px;line-height:1.25;margin-top:0;letter-spacing:-.02em}
-    .day .now{grid-column:1/-1;margin-top:2px;font-size:14px}
-    .hourly-wrap{padding:4px 4px 3px;border-radius:14px}
+    /* 今日・明日・明後日の3カード。2枚時代と同じ高さに収めるため、
+       アイコンと天気名を1行に並べ、文字はカード幅（約120px）に合わせて詰める。
+       最長ケース（明後日 12/31（木）／晴時々曇／28°・21°／降水確率100%）でも溢れない寸法。 */
+    .days{gap:6px}
+    .day{padding:3px 6px 4px;border-radius:14px;text-align:center}
+    .day .dhead{white-space:nowrap;line-height:1.15;letter-spacing:-.02em}
+    .day .dlabel{font-size:14.5px}
+    .day .ddate{font-size:10.5px;margin-left:3px}
+    .day .dmid{display:flex;align-items:center;justify-content:center;gap:5px}
+    .day .icon{width:24px;height:24px;margin:0;flex:0 0 auto}
+    .day .wlabel{font-size:14px;line-height:1.2;white-space:nowrap}
+    .day .temps{font-size:18px;line-height:1.1;margin-top:0;white-space:nowrap}
+    .day .pop{font-size:12.5px;line-height:1.15;margin-top:1px;letter-spacing:-.03em;white-space:nowrap}
+    .day .now{margin-top:2px;font-size:14px}
+    .hourly-wrap{padding:4px 42px 3px 4px;border-radius:14px}
     .hourly{padding-bottom:0}
-    .hour{flex-basis:58px;padding:1px 2px}
+    /* チップ54px×6枚が390px幅に収まり、右42pxはスワイプピルの余白になる */
+    .hour{flex-basis:54px;padding:1px 2px}
     .hour .hdate{display:none}
     .hour .ht{font-size:13px;line-height:1.2}
     .hour .icon{width:24px;height:24px;margin:0 auto}
@@ -255,13 +282,13 @@
   @media (max-width:380px){
     .place{font-size:17px}
     .btn{padding:6px 7px;font-size:13px}
-    .day{grid-template-columns:34px 1fr;padding:5px 6px}
-    .day .icon{width:34px;height:34px}
-    .day .dlabel{font-size:15px}
-    .day .ddate{font-size:11.5px}
+    .day{padding:3px 4px 4px}
+    .day .icon{width:22px;height:22px}
+    .day .dlabel{font-size:13.5px}
+    .day .ddate{font-size:10px}
     .day .wlabel{font-size:13px}
-    .day .temps{font-size:18px}
-    .day .pop{font-size:12px}
+    .day .temps{font-size:17px}
+    .day .pop{font-size:11.5px}
   }
 </style>
 </head>
@@ -274,16 +301,20 @@
   </div>
   <p class="nowline"><span id="nowLine"></span><span id="placeSub">初期表示（桑名付近）</span><span class="status" id="status" role="status">天気を取得中…</span></p>
 
-  <section aria-label="今日と明日の天気">
+  <section aria-label="今日・明日・明後日の天気">
     <div class="days">
       <div class="day" id="day0"><div class="dlabel">今日</div><div class="now">取得中…</div></div>
       <div class="day" id="day1"><div class="dlabel">明日</div><div class="now">取得中…</div></div>
+      <div class="day" id="day2"><div class="dlabel">明後日</div><div class="now">取得中…</div></div>
     </div>
   </section>
 
   <section aria-label="時間帯別予報">
     <h2>時間帯別（これから24時間）</h2>
-    <div class="hourly-wrap"><div class="hourly" id="hourly"><div class="hour"><div class="ht">取得中…</div></div></div></div>
+    <div class="hourly-wrap">
+      <div class="hourly" id="hourly"><div class="hour"><div class="ht">取得中…</div></div></div>
+      <div class="swipe-hint" id="swipeHint" aria-hidden="true"><span><svg width="28" height="17" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M7.5 7.5 4 11l3.5 3.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28.5 7.5 32 11l-3.5 3.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 1.2c1.3 0 2.3 1 2.3 2.3v6.2l1.8-1.1c.9-.5 2 .1 2.1 1.1l.4 6.1c.1 2.4-1.8 4.2-4.2 4.2h-3.9c-1.9 0-3.5-1-4.4-2.6l-2-3.6c-.5-.9-.1-2 .8-2.4.7-.3 1.5-.1 2 .5l1.4 1.7V3.5c0-1.3 1-2.3 2.3-2.3z" fill="#fff"/></svg></span></div>
+    </div>
   </section>
 
   <section class="radar-sec" aria-label="雨雲レーダー">
@@ -313,11 +344,11 @@
 
 <div class="modal-back" id="manualBack" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
   <div class="modal">
-    <h2 id="manualTitle">取扱説明<span class="manual-ver">v12-31k</span></h2>
+    <h2 id="manualTitle">取扱説明<span class="manual-ver">v12-32a</span></h2>
     <h3>このアプリでできること</h3>
     <ul>
-      <li>現在地の「今日・明日」の天気、最高・最低気温、降水確率が見られます。</li>
-      <li>「時間帯別」はこれから24時間分を横にスワイプして見られます。</li>
+      <li>現在地の「今日・明日・明後日」の天気、最高・最低気温、降水確率が見られます。</li>
+      <li>「時間帯別」はこれから24時間分を横にスワイプして見られます（右端の指のアイコンが目印です）。</li>
       <li>「雨雲レーダー」は現在から約2時間先までの雨雲の動きが見られます。</li>
     </ul>
     <h3>使い方</h3>
@@ -446,15 +477,20 @@
     var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
     return (+p[1]) + "/" + (+p[2]) + "（" + WEEK[d.getUTCDay()] + "）";
   }
+  /* 日カードは幅が狭いので、長い天気名だけ短い表記にする（「いま」の行は正式表記のまま） */
+  function dayLabel(name){
+    return name === "晴れ時々曇り" ? "晴時々曇" : name;
+  }
   function renderWeather(data){
     var daily = data.daily, hourly = data.hourly, current = data.current;
-    ["今日","明日"].forEach(function(label, i){
+    ["今日","明日","明後日"].forEach(function(label, i){
+      if (!daily.time[i]) return;
       var info = weatherInfo(daily.weather_code[i]);
       var html =
         '<div class="dhead"><span class="dlabel">' + label + '</span>' +
         '<span class="ddate">' + dateLabel(daily.time[i]) + '</span></div>' +
-        '<div class="icon">' + iconSVG(info[0]) + '</div>' +
-        '<div class="wlabel">' + esc(info[1]) + '</div>' +
+        '<div class="dmid"><div class="icon">' + iconSVG(info[0]) + '</div>' +
+        '<div class="wlabel">' + esc(dayLabel(info[1])) + '</div></div>' +
         '<div class="temps"><span class="hi">' + fmtTemp(daily.temperature_2m_max[i]) + '</span>' +
         '<span class="sep">/</span><span class="lo">' + fmtTemp(daily.temperature_2m_min[i]) + '</span></div>' +
         '<div class="pop">☂ 降水確率 ' + fmtPop(daily.precipitation_probability_max[i]) + '</div>';
@@ -485,6 +521,7 @@
         '<div class="hpop">☂' + fmtPop(hourly.precipitation_probability[j]) + '</div></div>';
     }
     $("hourly").innerHTML = out;
+    updateSwipeHint();
     /* widget */
     if (current){
       var wi = weatherInfo(current.weather_code);
@@ -516,6 +553,7 @@
       if ($("day0").innerHTML.indexOf("取得中") >= 0){
         $("day0").innerHTML = '<div class="dlabel">今日</div><div class="now err">取得できませんでした</div>';
         $("day1").innerHTML = '<div class="dlabel">明日</div><div class="now err">取得できませんでした</div>';
+        $("day2").innerHTML = '<div class="dlabel">明後日</div><div class="now err">取得できませんでした</div>';
         $("hourly").innerHTML = '<div class="hour"><div class="ht err">取得できませんでした</div></div>';
       }
       if ($("wLabel").textContent.indexOf("取得中") >= 0) $("wLabel").textContent = "取得できませんでした";
@@ -726,6 +764,18 @@
     if (state.map) state.map.invalidateSize();
   }
 
+  /* ---------- 時間帯別のスワイプ目印 ----------
+     右端の専用余白に指のスワイプアイコンを出す（チップには被らない）。
+     まだ右に続きがある間は表示し、末尾までスクロールしたら消える。 */
+  function updateSwipeHint(){
+    var el = $("hourly"), hint = $("swipeHint");
+    if (!el || !hint) return;
+    var maxScroll = el.scrollWidth - el.clientWidth;
+    var canScroll = maxScroll > 4;
+    var atEnd = el.scrollLeft >= maxScroll - 10;
+    hint.classList.toggle("show", canScroll && !atEnd);
+  }
+
   /* ---------- PWA（GitHub Pages等のトップレベル表示時のみ） ---------- */
   function initPwa(){
     try{
@@ -755,6 +805,9 @@
     fetchWeather(DEFAULT_LOC.lat, DEFAULT_LOC.lon);
     fetchRadar();
     tryGeolocation(false);
+    $("hourly").addEventListener("scroll", updateSwipeHint, { passive: true });
+    window.addEventListener("resize", updateSwipeHint);
+    updateSwipeHint();
     $("locBtn").addEventListener("click", function(){ tryGeolocation(true); });
     $("manualBtn").addEventListener("click", function(){ $("manualBack").classList.add("open"); });
     $("manualClose").addEventListener("click", function(){ $("manualBack").classList.remove("open"); });
@@ -776,7 +829,8 @@
 
   window.__wx = { state: state, buildFrames: buildFrames, setFrame: setFrame,
                   startPlay: startPlay, stopPlay: stopPlay, weatherInfo: weatherInfo,
-                  tryGeolocation: tryGeolocation, fetchRadar: fetchRadar, fetchWeather: fetchWeather };
+                  tryGeolocation: tryGeolocation, fetchRadar: fetchRadar, fetchWeather: fetchWeather,
+                  renderWeather: renderWeather, updateSwipeHint: updateSwipeHint };
 })();
 </script>
 </body>
