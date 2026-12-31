@@ -1,0 +1,16 @@
+{
+  "name": "天気・雨雲アプリ",
+  "short_name": "天気・雨雲",
+  "description": "現在地の今日・明日の天気、時間帯別予報、雨雲レーダーを1ページで見られるスマホ向け天気アプリ。",
+  "lang": "ja",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f5dcb4",
+  "theme_color": "#fbeed3",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
