@@ -80,32 +80,39 @@
   .day .pop{margin-top:4px;font-size:16px;font-weight:700;color:var(--rain);white-space:nowrap;line-height:1.35}
   .day .now{margin-top:8px;font-size:16px;color:var(--sub);font-weight:700}
   .hourly-wrap{
-    position:relative;
+    position:relative;z-index:5;
     background:var(--card);border:1px solid var(--line);border-radius:16px;
-    box-shadow:var(--shadow);padding:8px 42px 6px 4px;
+    box-shadow:var(--shadow);padding:6px 6px 5px;
   }
-  /* 横スクロールバー自体は出さない（Android Chromeの灰色の帯がチップに被るため）。
-     代わりに右端に指で左右にスワイプするアイコンの半透明ピルを置く。
-     ピルがチップの文字・数字に被らないよう、右側42pxはピル専用の余白として
-     確保し、チップはその左側だけを横スクロールする。末尾まで来たら消える。 */
-  .hourly{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}
+  /* ネイティブの横スクロールバーは出さない（Android Chromeの灰色の帯がチップに
+     被るため）。代わりに、ストリップの下にスクロール位置に連動する細いグレーの
+     バー（トラック＋つまみ）を常時表示し、真ん中には指のアイコンを置いて
+     左右に動かし「左右にスワイプできる」ことを示す。指アイコンの下側は
+     雨雲レーダーの上端に少し掛かる（許可済み）。一度スワイプしたら消える。 */
+  .hourly{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .hourly::-webkit-scrollbar{display:none}
+  .hourly-bar{
+    position:relative;height:5px;margin:4px 6px 1px;border-radius:999px;
+    background:rgba(110,95,80,.28);
+  }
+  .hourly-thumb{
+    position:absolute;top:0;left:0;height:100%;width:100%;border-radius:999px;
+    background:#8d857c;
+  }
   .swipe-hint{
-    position:absolute;top:1px;right:1px;bottom:1px;width:42px;pointer-events:none;
-    display:flex;align-items:center;justify-content:center;
-    opacity:0;transition:opacity .25s ease;
+    position:absolute;left:50%;bottom:-33px;width:70px;pointer-events:none;z-index:6;
+    opacity:0;transition:opacity .3s ease;transform:translateX(-50%);
+    filter:drop-shadow(0 2px 5px rgba(56,42,25,.35));
+    animation:swipe-move 1.5s ease-in-out infinite alternate;
   }
   .swipe-hint.show{opacity:1}
-  .swipe-hint span{
-    display:flex;align-items:center;
-    background:rgba(15,74,125,.82);color:#fff;line-height:1;
-    padding:4px 5px;border-radius:999px;
-    animation:swipe-nudge 1.8s ease-in-out infinite alternate;
+  .swipe-hint svg{display:block;width:70px;height:auto}
+  @keyframes swipe-move{
+    from{transform:translateX(calc(-50% - 13px))}
+    to{transform:translateX(calc(-50% + 13px))}
   }
-  @keyframes swipe-nudge{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
   @media (prefers-reduced-motion:reduce){
-    .swipe-hint{transition:none}
-    .swipe-hint span{animation:none}
+    .swipe-hint{transition:none;animation:none}
   }
   .hour{flex:0 0 64px;text-align:center;padding:2px;border-right:1px solid var(--line)}
   .hour:last-child{border-right:none}
@@ -237,13 +244,13 @@
     #placeSub{font-size:11.5px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
     .status{font-size:11.5px;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .status .err{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    section{margin-top:6px}
+    section{margin-top:5px}
     section>h2{display:none}
     /* 今日・明日・明後日の3カード。2枚時代と同じ高さに収めるため、
        アイコンと天気名を1行に並べ、文字はカード幅（約120px）に合わせて詰める。
        最長ケース（明後日 12/31（木）／晴時々曇／28°・21°／降水確率100%）でも溢れない寸法。 */
     .days{gap:6px}
-    .day{padding:3px 6px 4px;border-radius:14px;text-align:center}
+    .day{padding:3px 6px 3px;border-radius:14px;text-align:center}
     .day .dhead{white-space:nowrap;line-height:1.15;letter-spacing:-.02em}
     .day .dlabel{font-size:14.5px}
     .day .ddate{font-size:10.5px;margin-left:3px}
@@ -253,13 +260,13 @@
     .day .temps{font-size:18px;line-height:1.1;margin-top:0;white-space:nowrap}
     .day .pop{font-size:12.5px;line-height:1.15;margin-top:1px;letter-spacing:-.03em;white-space:nowrap}
     .day .now{margin-top:2px;font-size:14px}
-    .hourly-wrap{padding:4px 42px 3px 4px;border-radius:14px}
-    .hourly{padding-bottom:0}
-    /* チップ54px×6枚が390px幅に収まり、右42pxはスワイプピルの余白になる */
+    /* グレーのバーの高さ分は、余白とチップのアイコンを詰めて吸収する */
+    .hourly-wrap{padding:3px 4px 4px;border-radius:14px}
+    .hourly-bar{margin:3px 6px 0}
     .hour{flex-basis:54px;padding:1px 2px}
     .hour .hdate{display:none}
     .hour .ht{font-size:13px;line-height:1.2}
-    .hour .icon{width:24px;height:24px;margin:0 auto}
+    .hour .icon{width:22px;height:22px;margin:0 auto}
     .hour .htemp{font-size:15px;line-height:1.2}
     .hour .hpop{font-size:12.5px;line-height:1.2}
     .radar-sec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
@@ -313,7 +320,8 @@
     <h2>時間帯別（これから24時間）</h2>
     <div class="hourly-wrap">
       <div class="hourly" id="hourly"><div class="hour"><div class="ht">取得中…</div></div></div>
-      <div class="swipe-hint" id="swipeHint" aria-hidden="true"><span><svg width="28" height="17" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M7.5 7.5 4 11l3.5 3.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28.5 7.5 32 11l-3.5 3.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 1.2c1.3 0 2.3 1 2.3 2.3v6.2l1.8-1.1c.9-.5 2 .1 2.1 1.1l.4 6.1c.1 2.4-1.8 4.2-4.2 4.2h-3.9c-1.9 0-3.5-1-4.4-2.6l-2-3.6c-.5-.9-.1-2 .8-2.4.7-.3 1.5-.1 2 .5l1.4 1.7V3.5c0-1.3 1-2.3 2.3-2.3z" fill="#fff"/></svg></span></div>
+      <div class="hourly-bar" aria-hidden="true"><div class="hourly-thumb" id="hourlyThumb"></div></div>
+      <div class="swipe-hint" id="swipeHint" aria-hidden="true"><svg viewBox="0 0 72 44" aria-hidden="true"><rect x="1" y="1" width="70" height="42" rx="21" fill="#0f4a7d" fill-opacity=".88" stroke="#ffffff" stroke-opacity=".65"/><path d="M12 16 6.5 22 12 28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 16 65.5 22 60 28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#5d3413" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M27.5 41 26.2 28C25.9 24 27 20.8 29.3 19.2V9.3a4.7 4.7 0 0 1 9.4 0v6.5c1.3-1.9 4.2-2.4 6-1.1 1.3 1.2 1.5 3.2.7 4.9 1.9-.9 4.3.3 4.8 2.6.4 2.1-.8 4.2-2.8 5L46.5 41Z" fill="#ffc98f"/><path d="M38.7 20.8c2.5-1 5.1-.9 6.7 0M39.2 26.2c3-.9 6.2-.6 8.2.8M44.6 15.6c.3 1.6.3 3.2-.1 4.7" fill="none" stroke-width="1.3"/><path d="M26.4 35.2c2.2-4.6 6.2-7.8 11.2-9 2.7-.6 4.7 1.4 4.1 4-.5 2.2-2.7 3.4-5.5 3.8-3.4.5-6.4 1.8-8.4 3.6Z" fill="#ffb877"/><ellipse cx="38.6" cy="29.2" rx="2" ry="1.4" fill="#fff0dd" stroke-width="1"/><path d="M30.1 15.4c2.5-.8 5.3-.8 7.8 0M30.1 19.8c2.5-.8 5.3-.8 7.8 0" fill="none" stroke-width="1.3"/><path d="M31.5 12V8.4a2.5 2.5 0 0 1 5 0V12c-1.6.8-3.4.8-5 0Z" fill="#fff0dd" stroke-width="1.1"/><path d="M27.1 37.2h19.8l-.3 3c-.1.7-.6 1.1-1.3 1.1H28.7c-.7 0-1.2-.4-1.3-1.1Z" fill="#fff" stroke-width="1.4"/></g></svg></div>
     </div>
   </section>
 
@@ -344,11 +352,11 @@
 
 <div class="modal-back" id="manualBack" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
   <div class="modal">
-    <h2 id="manualTitle">取扱説明<span class="manual-ver">v12-32a</span></h2>
+    <h2 id="manualTitle">取扱説明<span class="manual-ver">v1-1a</span></h2>
     <h3>このアプリでできること</h3>
     <ul>
       <li>現在地の「今日・明日・明後日」の天気、最高・最低気温、降水確率が見られます。</li>
-      <li>「時間帯別」はこれから24時間分を横にスワイプして見られます（右端の指のアイコンが目印です）。</li>
+      <li>「時間帯別」はこれから24時間分を横にスワイプして見られます（真ん中で左右に動く指のアイコンが目印で、下のグレーのバーが今見ている位置を示します）。</li>
       <li>「雨雲レーダー」は現在から約2時間先までの雨雲の動きが見られます。</li>
     </ul>
     <h3>使い方</h3>
@@ -764,16 +772,26 @@
     if (state.map) state.map.invalidateSize();
   }
 
-  /* ---------- 時間帯別のスワイプ目印 ----------
-     右端の専用余白に指のスワイプアイコンを出す（チップには被らない）。
-     まだ右に続きがある間は表示し、末尾までスクロールしたら消える。 */
+  /* ---------- 時間帯別のスワイプ目印とグレーのバー ----------
+     真ん中の指アイコンが左右に動いてスワイプできることを示し、一度
+     スワイプしたら消える（アピールは最初だけ）。下のグレーのバーは
+     スクロール位置に連動して常時動く。 */
+  var swipeDismissed = false;
   function updateSwipeHint(){
-    var el = $("hourly"), hint = $("swipeHint");
+    var el = $("hourly"), hint = $("swipeHint"), thumb = $("hourlyThumb");
     if (!el || !hint) return;
     var maxScroll = el.scrollWidth - el.clientWidth;
     var canScroll = maxScroll > 4;
-    var atEnd = el.scrollLeft >= maxScroll - 10;
-    hint.classList.toggle("show", canScroll && !atEnd);
+    var atEnd = canScroll && el.scrollLeft >= maxScroll - 10;
+    hint.classList.toggle("show", canScroll && !atEnd && !swipeDismissed);
+    if (thumb && el.scrollWidth > 0){
+      thumb.style.width = Math.min(100, el.clientWidth / el.scrollWidth * 100) + "%";
+      thumb.style.left = (el.scrollLeft / el.scrollWidth * 100) + "%";
+    }
+  }
+  function onHourlyScroll(){
+    if (Math.abs($("hourly").scrollLeft) > 6) swipeDismissed = true;
+    updateSwipeHint();
   }
 
   /* ---------- PWA（GitHub Pages等のトップレベル表示時のみ） ---------- */
@@ -805,7 +823,7 @@
     fetchWeather(DEFAULT_LOC.lat, DEFAULT_LOC.lon);
     fetchRadar();
     tryGeolocation(false);
-    $("hourly").addEventListener("scroll", updateSwipeHint, { passive: true });
+    $("hourly").addEventListener("scroll", onHourlyScroll, { passive: true });
     window.addEventListener("resize", updateSwipeHint);
     updateSwipeHint();
     $("locBtn").addEventListener("click", function(){ tryGeolocation(true); });
